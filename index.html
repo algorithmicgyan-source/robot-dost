@@ -826,7 +826,7 @@ function speak(text,onDone){
     u.pitch=femaleVoice?1.14:0.92;  /* ladki: meethi unchai, ladka (default): gehri naram */
     u.volume=1;
     u.onend=u.onerror=function(){if(--left<=0)finish();};
-    speechSynthesis.resume();speechSynthesis.speak(u);
+    window.__us=window.__us||[];window.__us.push(u);setTimeout(function(){speechSynthesis.resume();speechSynthesis.speak(u);},150);
   });
   var resumeTimer=setInterval(function(){try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},3000);
   setTimeout(function(){clearInterval(resumeTimer);finish();},Math.max(4000,Math.min(45000,clean.length*130+2500)));
@@ -1416,7 +1416,7 @@ function brain(raw){
   if(has("पढ़ाओ","padhao","सिखाओ","sikhao","पढ़ना","padhna","सीखना","seekhna")){
     return{text:"🎓 वाह, सीखने का मन है! नीचे '🎓 AI Teacher' खोलो — History, Maths, Science, GK सब मिलेगा, quiz के साथ!",expr:"cool"};
   }
-  return{text:"",expr:"think",unknown:true};
+  if(has(" gk","gk ","जीके","सामान्य ज्ञान","general knowledge")){lastKind="gk";return{text:"🇮🇳 GK सुनो दोस्त! "+bagPick("gk",KNOWLEDGE).a,expr:"happy"};} return{text:"",expr:"think",unknown:true};
 }
 
 /* ---------- internet gyaan: Wikipedia se asal jawab ---------- */
@@ -1439,11 +1439,11 @@ function respond(v){
   if(!r.unknown){botReply(r.text,r.expr,r.opts);return;}
   botReply("🤔 एक मिनट दोस्त, सोचकर सही जवाब लाता हूँ…","think");
   wikiLookup(v,"hi").then(function(ans){
-    if(ans){botReply("💡 "+ans,"happy");return null;}
+    if(ans){botReply("💡 "+ans,"happy");return false;}
     return wikiLookup(v,"en");
   }).then(function(ans){
     if(ans)botReply("💡 "+ans,"happy");
-    else if(ans===null)botReply("दोस्त, इस सवाल का पक्का जवाब मुझे अभी नहीं मिला — झूठ नहीं बोलूँगा। 💜 सवाल थोड़ा और साफ़ करके पूछो, जैसे 'ताज महल किसने बनवाया?' या 'भारत के पहले राष्ट्रपति कौन थे?' — मैं तुरंत जवाब दूँगा!","think");
+    else if(ans!==false)botReply("दोस्त, इस सवाल का पक्का जवाब मुझे अभी नहीं मिला — झूठ नहीं बोलूँगा। 💜 सवाल थोड़ा और साफ़ करके पूछो, जैसे 'ताज महल किसने बनवाया?' या 'भारत के पहले राष्ट्रपति कौन थे?' — मैं तुरंत जवाब दूँगा!","think");
   });
 }
 
@@ -1457,7 +1457,7 @@ $("#sendBtn").addEventListener("click",sendChat);
 $("#chatInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendChat()});
 document.querySelectorAll("[data-say]").forEach(function(b){
   b.addEventListener("click",function(){
-    var v=b.getAttribute("data-say");addMsg(v,"me");
+    voiceOn=true;syncVoiceBtn();var v=b.getAttribute("data-say");addMsg(v,"me");
     respond(v);
   });
 });
@@ -1868,5 +1868,5 @@ setTimeout(function(){
 <button onclick="botReply('🍔 Wah khana kha raha hoon, tum bhi khao dost!','happy',{hearts:true})">🍔 Khana khao</button>
 <button onclick="stage.scrollIntoView({behavior:'smooth',block:'center'});window.animate('jumping',1600);botReply('🤸 Jump! Dekha dost!','happy',{jump:true})">🤸 Jump karo</button>
 <button onclick="stage.style.transition='transform 1s';stage.style.transform='rotate(180deg)';botReply('🙃 Ulta let gaya dost!','laugh',{laugh:true});setTimeout(()=>stage.style.transform='',3000)">🙃 Ulta leto</button>
-</div><script>var qn=new URLSearchParams(location.search).get("name");if(qn){var d=document.createElement("div");d.style.cssText="text-align:center;font-weight:800;padding:14px";d.textContent="🎉 Happy New Year! "+qn+" ki taraf se aapka ye saal khushiyon se bhar jaye. Aap bhi apna naam daalkar aage share karo aur dusre ko wish karo, jaise aapko "+qn+" ne kiya. Aage apne rishtedaro ko share karke Happy New Year wish karo 💜";document.body.prepend(d);}</script><script>var qn2=new URLSearchParams(location.search).get("name");if(qn2){var c=document.querySelector(".nyCard");if(c){var w=document.createElement("p");w.style.cssText="font-weight:800;color:#7c3aed";w.textContent="🎉 Happy New Year! "+qn2+" ki taraf se aapka ye saal khushiyon se bhar jaye. Aap bhi apna naam daalkar aage apne rishtedaro ko share karke Happy New Year wish karo, jaise aapko "+qn2+" ne kiya 💜";c.prepend(w);}}</script><script>var qn3=new URLSearchParams(location.search).get("name");if(qn3){var spoken=false;function speakWish(){if(spoken)return;spoken=true;try{var u=new SpeechSynthesisUtterance("Happy New Year! "+qn3+" ki taraf se aapka ye saal khushiyon se bhar jaye. Aap bhi apna naam daalkar aage apne rishtedaro ko share karke Happy New Year wish karo, jaise aapko "+qn3+" ne kiya.");u.lang="hi-IN";speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){}}document.addEventListener("click",speakWish,{once:true});setTimeout(speakWish,800);}</script></body>
+</div><script>var qn=new URLSearchParams(location.search).get("name");if(qn){var d=document.createElement("div");d.style.cssText="text-align:center;font-weight:800;padding:14px";d.textContent="🎉 Happy New Year! "+qn+" ki taraf se aapka ye saal khushiyon se bhar jaye. Aap bhi apna naam daalkar aage share karo aur dusre ko wish karo, jaise aapko "+qn+" ne kiya. Aage apne rishtedaro ko share karke Happy New Year wish karo 💜";document.body.prepend(d);}</script><script>var qn2=new URLSearchParams(location.search).get("name");if(qn2){var c=document.querySelector(".nyCard");if(c){var w=document.createElement("p");w.style.cssText="font-weight:800;color:#7c3aed";w.textContent="🎉 Happy New Year! "+qn2+" ki taraf se aapka ye saal khushiyon se bhar jaye. Aap bhi apna naam daalkar aage apne rishtedaro ko share karke Happy New Year wish karo, jaise aapko "+qn2+" ne kiya 💜";c.prepend(w);}}</script><script>var qn3=new URLSearchParams(location.search).get("name");if(qn3){var spoken=false;function speakWish(){if(spoken)return;spoken=true;try{var u=new SpeechSynthesisUtterance("Happy New Year! "+qn3+" ki taraf se aapka ye saal khushiyon se bhar jaye. Aap bhi apna naam daalkar aage apne rishtedaro ko share karke Happy New Year wish karo, jaise aapko "+qn3+" ne kiya.");u.lang="hi-IN";speechSynthesis.cancel();window.__us=window.__us||[];window.__us.push(u);setTimeout(function(){speechSynthesis.resume();speechSynthesis.speak(u);},150);}catch(e){}}document.addEventListener("click",speakWish,{once:true});setTimeout(speakWish,800);}</script></body>
 </html>
