@@ -826,7 +826,7 @@ function speak(text,onDone){
     u.pitch=femaleVoice?1.14:0.92;  /* ladki: meethi unchai, ladka (default): gehri naram */
     u.volume=1;
     u.onend=u.onerror=function(){if(--left<=0)finish();};
-    speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u);
+    speechSynthesis.resume();speechSynthesis.speak(u);
   });
   var resumeTimer=setInterval(function(){try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},3000);
   setTimeout(function(){clearInterval(resumeTimer);finish();},Math.max(4000,Math.min(45000,clean.length*130+2500)));
